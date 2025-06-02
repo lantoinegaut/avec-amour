@@ -9,15 +9,20 @@ const nextConfig: NextConfig = {
     ignoreDuringBuilds: true,
   },
   images: {
+    unoptimized: true, // Required for static exports
     domains: [
-      'lh3.googleusercontent.com', // Domaine des images de profil Google
-      'firebasestorage.googleapis.com', // Pour les images stockées sur Firebase Storage
+      'lh3.googleusercontent.com',
+      'firebasestorage.googleapis.com',
     ],
   },
+  // Disable API routes in static export
+  // Handle API routes for development
   async headers() {
+    if (process.env.NODE_ENV === 'production') {
+      return [];
+    }
     return [
       {
-        // Appliquer ces en-têtes à toutes les routes de l'API
         source: '/api/:path*',
         headers: [
           { key: 'Access-Control-Allow-Credentials', value: 'true' },

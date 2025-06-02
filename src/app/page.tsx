@@ -257,27 +257,6 @@ export default function Home() {
                   </svg>
                 </div>
               </Link>
-              {/* Carte Statistiques */}
-              <Link 
-                href="/statistiques"
-                className="group relative flex flex-col overflow-hidden rounded-2xl bg-white/80 backdrop-blur-sm p-6 shadow-sm transition-all duration-300 hover:shadow-md hover:-translate-y-1"
-              >
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-100 text-blue-600 mb-4">
-                  <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v1m-6 4h4m-4 0h4m4-7h2m0 0V5h-2m2 0v2m0 4v2m0 0h-6m6 0v2m0 4v2m0 0h-2m2 0h-2m-4 0h-2m0 0v-2m0-4V9m0 4h-2m0 0H9m2 0h2" />
-                  </svg>
-                </div>
-                <h3 className="text-lg font-semibold text-blue-900">Statistiques</h3>
-                <p className="mt-2 text-sm text-blue-800/70">
-                  Voir vos statistiques
-                </p>
-                <div className="mt-4 flex items-center text-sm font-medium text-blue-600">
-                  Analysez
-                  <svg className="ml-1 h-4 w-4 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                  </svg>
-                </div>
-              </Link>
             </div>
           ) : (
             <div className="text-center py-12">
