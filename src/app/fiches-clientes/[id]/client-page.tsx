@@ -42,7 +42,7 @@ export default function ClientPage({ params }: { params: { id: string } }) {
         //   setError('Client non trouvé');
         // }
       } catch (err) {
-        setError('Erreur lors de la vérification du client');
+        setError('Erreur lors de la vérification du client!');
         console.error(err);
       } finally {
         setIsLoading(false);
