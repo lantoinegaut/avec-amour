@@ -1,23 +1,11 @@
 // src/app/fiches-clientes/[id]/page.tsx
-'use client';
-
-import { Suspense } from 'react';
-import ClientDetail from './index';
-import Loading from '@/app/loading';
+import ClientPage from './client-page';
 
 type PageParams = {
   params: {
     id: string;
   };
 };
-
-export default function Page({ params }: PageParams) {
-  return (
-    <Suspense fallback={<Loading />}>
-      <ClientDetail params={{ id: params.id }} />
-    </Suspense>
-  );
-}
 
 // This function tells Next.js which paths to pre-render at build time
 export async function generateStaticParams() {
@@ -34,3 +22,7 @@ export const dynamicParams = true;
 
 // If you want to revalidate the page at most every 60 seconds:
 // export const revalidate = 60;
+
+export default function Page({ params }: PageParams) {
+  return <ClientPage params={params} />;
+}
