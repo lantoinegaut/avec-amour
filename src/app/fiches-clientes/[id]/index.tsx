@@ -27,55 +27,11 @@ const db = getFirestore(getApp());
 // Fonction pour récupérer une fiche client par son ID
 const getFicheClientById = async (id: string): Promise<FicheClient | null> => {
   try {
-<<<<<<< HEAD
-=======
-    console.log('Tentative de récupération du client avec l\'ID:', id);
->>>>>>> feature/edit-client-forms
     const docRef = doc(db, 'fichesClientes', id);
     const docSnap = await getDoc(docRef);
     
     if (docSnap.exists()) {
       const data = docSnap.data();
-<<<<<<< HEAD
-      // Log des données brutes de Firestore pour débogage
-      console.log('Données brutes de Firestore:', data);
-      
-      // Mapper les prestations avec tous les champs nécessaires
-      const prestations = Array.isArray(data.prestations) 
-        ? data.prestations.map((p: any) => {
-            const prestation = {
-              id: p.id || Date.now().toString(),
-              date: p.date || new Date().toISOString().split('T')[0],
-              nom: p.nom || '',
-              prix: typeof p.prix === 'number' ? p.prix : 0,
-              moyenPaiement: p.moyenPaiement || 'espèce',
-              // Inclure les champs optionnels
-              bonCadeauId: p.bonCadeauId || undefined,
-              montantBonCadeauUtilise: typeof p.montantBonCadeauUtilise === 'number' ? p.montantBonCadeauUtilise : undefined,
-              deuxiemeMoyenPaiement: p.deuxiemeMoyenPaiement || undefined,
-              montantDeuxiemePaiement: typeof p.montantDeuxiemePaiement === 'number' ? p.montantDeuxiemePaiement : undefined
-            };
-            
-            // Log pour déboguer chaque prestation
-            console.log('Prestation mappée:', prestation);
-            return prestation;
-          })
-        : [];
-      
-      return {
-        id: docSnap.id,
-        nom: data.nom || '',
-        prenom: data.prenom || '',
-        telephone: data.telephone || '',
-        dateNaissance: data.dateNaissance || '',
-        note: data.note || '',
-        userId: data.userId || '',
-        prestations,
-        createdAt: data.createdAt?.toDate?.()?.toISOString() || new Date().toISOString(),
-        updatedAt: data.updatedAt?.toDate?.()?.toISOString() || new Date().toISOString()
-      } as FicheClient;
-    }
-=======
       console.log('Données brutes de Firestore:', JSON.stringify(data, null, 2));
       
       // Mapper les prestations avec tous les champs nécessaires
@@ -134,7 +90,6 @@ const getFicheClientById = async (id: string): Promise<FicheClient | null> => {
       return clientData as FicheClient;
     }
     console.log('Aucun document trouvé avec l\'ID:', id);
->>>>>>> feature/edit-client-forms
     return null;
   } catch (error) {
     console.error("Erreur lors de la récupération de la fiche client:", error);
@@ -437,11 +392,7 @@ function ClientDetailContent({ id }: { id: string }) {
               className="px-4 py-2 bg-white text-rose-700 border border-rose-300 rounded-lg hover:bg-rose-50 transition-colors flex items-center justify-center text-sm font-medium shadow-sm"
             >
               <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-<<<<<<< HEAD
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-=======
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
->>>>>>> feature/edit-client-forms
               </svg>
               Modifier
             </button>
@@ -454,11 +405,7 @@ function ClientDetailContent({ id }: { id: string }) {
                 <div className="animate-spin h-4 w-4 mr-1 border-2 border-white border-t-transparent rounded-full"></div>
               ) : (
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-<<<<<<< HEAD
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-=======
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
->>>>>>> feature/edit-client-forms
                 </svg>
               )}
               {isDeleting ? 'Suppression...' : 'Supprimer'}

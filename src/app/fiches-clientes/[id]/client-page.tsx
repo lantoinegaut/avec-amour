@@ -1,24 +1,3 @@
-<<<<<<< HEAD
-'use client';
-
-import { Suspense } from 'react';
-import ClientDetail from './index';
-import Loading from '@/app/loading';
-
-type ClientPageProps = {
-  params: {
-    id: string;
-  };
-};
-
-export default function ClientPage({ params }: ClientPageProps) {
-  return (
-    <Suspense fallback={<Loading />}>
-      <ClientDetail params={{ id: params.id }} />
-    </Suspense>
-  );
-}
-=======
 // src/app/fiches-clientes/[id]/client-page.tsx
 'use client';
 
@@ -80,4 +59,3 @@ export default function ClientPage({ params }: { params: { id: string } }) {
 
   return <ClientDetail params={params} />;
 }
->>>>>>> feature/edit-client-forms
