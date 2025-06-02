@@ -1,22 +1,6 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-
-// This function tells Next.js which paths to pre-render at build time
-export async function generateStaticParams() {
-  // In a real app, you would fetch the list of client IDs from your database
-  // For now, we'll return an empty array since these are dynamic pages
-  return [];
-}
-
-// Or if you know the client IDs in advance, you can return them directly:
-// export async function generateStaticParams() {
-//   return [
-//     { id: 'client1' },
-//     { id: 'client2' },
-//     // Add more client IDs as needed
-//   ];
-// }
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import FicheClientForm from '@/components/FicheClientForm';
