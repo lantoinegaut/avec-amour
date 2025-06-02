@@ -1,8 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // Enable static exports
-  output: 'export',
+
   
   // TypeScript and ESLint configurations
   typescript: {

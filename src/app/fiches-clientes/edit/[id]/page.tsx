@@ -2,13 +2,8 @@
 import { notFound } from 'next/navigation';
 import ClientEditPage from './client-edit-page';
 
-export async function generateStaticParams() {
-  // Retournez un tableau vide si vous ne voulez pas pré-rendre de pages spécifiques
-  // ou retournez un tableau d'objets avec les paramètres pour les pages que vous voulez pré-rendre
-  // Exemple : return [{ id: '1' }, { id: '2' }];
-  return [];
-}
-
+// Désactiver le rendu statique pour cette route
+export const dynamic = 'force-dynamic';
 
 export default async function Page({ params }: { params: { id: string } }) {
   // Vérification côté serveur
