@@ -1,15 +1,15 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  output: 'export',
   typescript: {
     ignoreBuildErrors: true,
   },
   eslint: {
     ignoreDuringBuilds: true,
   },
+  // Handle static generation files
+  pageExtensions: ['tsx', 'ts', 'jsx', 'js', 'static.ts'],
   images: {
-    unoptimized: true, // Required for static exports
     domains: [
       'lh3.googleusercontent.com',
       'firebasestorage.googleapis.com',

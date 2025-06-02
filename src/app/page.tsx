@@ -147,7 +147,7 @@ export default function Home() {
       <header className="w-full bg-white/80 backdrop-blur-sm shadow-sm">
         <div className="w-full px-4 sm:px-6 py-4">
           <div className="flex justify-between items-center">
-            <h1 className="text-2xl font-bold text-rose-800">MyEsthetics</h1>
+            <h1 className="text-2xl font-bold text-rose-800">CosmaConnect</h1>
             {user && (
               <div className="flex items-center space-x-4">
                 {user.photoURL && (
