@@ -1,15 +1,21 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Enable static exports
   output: 'export',
+  
+  // TypeScript and ESLint configurations
   typescript: {
     ignoreBuildErrors: true,
   },
   eslint: {
     ignoreDuringBuilds: true,
   },
-  // Handle static generation files
-  pageExtensions: ['tsx', 'ts', 'jsx', 'js', 'static.ts'],
+  
+  // File extensions to include
+  pageExtensions: ['tsx', 'ts', 'jsx', 'js'],
+  
+  // Image optimization
   images: {
     unoptimized: true,
     domains: [
@@ -17,32 +23,27 @@ const nextConfig: NextConfig = {
       'firebasestorage.googleapis.com',
     ],
   },
-  // Handle dynamic routes
-  exportPathMap: async function() {
-    return {
-      '/': { page: '/' },
-      '/fiches-clientes': { page: '/fiches-clientes' },
-      '/fiches-clientes/nouveau': { page: '/fiches-clientes/nouveau' },
-      '/bons-cadeaux': { page: '/bons-cadeaux' },
-      '/finances': { page: '/finances' },
-      '/statistiques': { page: '/statistiques' },
-    };
-  },
-  // Handle API routes for development
+  
+  // CORS headers for API routes
   async headers() {
-    return [
-      {
-        // Matching all API routes
-        source: "/api/:path*",
-        headers: [
-          { key: "Access-Control-Allow-Credentials", value: "true" },
-          { key: "Access-Control-Allow-Origin", value: "*" },
-          { key: "Access-Control-Allow-Methods", value: "GET,DELETE,PATCH,POST,PUT" },
-          { key: "Access-Control-Allow-Headers", value: "X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version" },
-        ]
-      }
-    ]
-  }
+    if (process.env.NODE_ENV === 'production') {
+      return [
+        {
+          source: '/api/:path*',
+          headers: [
+            { key: 'Access-Control-Allow-Credentials', value: 'true' },
+            { key: 'Access-Control-Allow-Origin', value: '*' },
+            { key: 'Access-Control-Allow-Methods', value: 'GET,DELETE,PATCH,POST,PUT' },
+            { key: 'Access-Control-Allow-Headers', value: 'X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version' },
+          ],
+        },
+      ];
+    }
+    return [];
+  },
+  
+  // Configure static generation behavior
+  // Dynamic routes will be handled by generateStaticParams in each page
 };
 
 export default nextConfig;
