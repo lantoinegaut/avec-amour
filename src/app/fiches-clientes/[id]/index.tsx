@@ -153,22 +153,61 @@ function ClientDetailContent({ id }: { id: string }) {
       
       // Nettoyer les prestations avant l'envoi à Firestore
       const cleanedPrestations = updatedPrestations.map(prestation => {
-        const cleaned: any = { ...prestation };
-        // Supprimer les champs undefined
+        // Créer un nouvel objet avec uniquement les champs définis et non undefined
+        const cleaned: any = {};
+        
+        // Champs obligatoires
+        if (prestation.id !== undefined) cleaned.id = prestation.id;
+        if (prestation.date !== undefined) cleaned.date = prestation.date;
+        if (prestation.nom !== undefined) cleaned.nom = prestation.nom;
+        if (prestation.prix !== undefined) cleaned.prix = prestation.prix;
+        if (prestation.moyenPaiement !== undefined) cleaned.moyenPaiement = prestation.moyenPaiement;
+        
+        // Champs optionnels
+        if (prestation.bonCadeauId !== undefined) cleaned.bonCadeauId = prestation.bonCadeauId;
+        if (prestation.montantBonCadeauUtilise !== undefined) cleaned.montantBonCadeauUtilise = prestation.montantBonCadeauUtilise;
+        if (prestation.deuxiemeMoyenPaiement !== undefined) cleaned.deuxiemeMoyenPaiement = prestation.deuxiemeMoyenPaiement;
+        if (prestation.montantDeuxiemePaiement !== undefined) cleaned.montantDeuxiemePaiement = prestation.montantDeuxiemePaiement;
+        
+        // Vérification finale pour s'assurer qu'aucun champ n'est undefined
         Object.keys(cleaned).forEach(key => {
           if (cleaned[key] === undefined) {
+            console.warn(`Champ ${key} est undefined et sera supprimé`);
             delete cleaned[key];
           }
         });
+        
         return cleaned;
       });
       
-      console.log('Prestations nettoyées pour Firestore:', cleanedPrestations);
+      console.log('Prestations nettoyées pour Firestore:', JSON.stringify(cleanedPrestations, null, 2));
       
-      // Mettre à jour les prestations dans Firestore
-      await updateDoc(doc(db, 'fichesClientes', client.id), {
-        prestations: cleanedPrestations
-      });
+      // Vérifier si des valeurs undefined subsistent
+      const hasUndefinedValues = cleanedPrestations.some(p => 
+        Object.values(p).some(v => v === undefined)
+      );
+      
+      if (hasUndefinedValues) {
+        console.error('ATTENTION: Des valeurs undefined ont été détectées dans les prestations nettoyées');
+        cleanedPrestations.forEach((p, index) => {
+          const undefinedFields = Object.entries(p)
+            .filter(([_, v]) => v === undefined)
+            .map(([k]) => k);
+          if (undefinedFields.length > 0) {
+            console.error(`Prestation ${index} a des champs undefined:`, undefinedFields);
+          }
+        });
+      }
+      
+      try {
+        // Mettre à jour les prestations dans Firestore
+        await updateDoc(doc(db, 'fichesClientes', client.id), {
+          prestations: cleanedPrestations
+        });
+      } catch (updateError) {
+        console.error('Erreur lors de la mise à jour Firestore:', updateError);
+        throw updateError; // Propager l'erreur pour la gestion dans le catch parent
+      }
       
       // Vérifier les données après mise à jour
       const docRef = doc(db, 'fichesClientes', client.id);
@@ -208,6 +247,26 @@ function ClientDetailContent({ id }: { id: string }) {
     }, 100);
   };
 
+  // Fonction utilitaire pour nettoyer un objet prestation
+  const cleanPrestation = (prestation: any) => {
+    const cleaned: any = {};
+    
+    // Champs obligatoires
+    if (prestation.id !== undefined) cleaned.id = prestation.id;
+    if (prestation.date !== undefined) cleaned.date = prestation.date;
+    if (prestation.nom !== undefined) cleaned.nom = prestation.nom;
+    if (prestation.prix !== undefined) cleaned.prix = prestation.prix;
+    if (prestation.moyenPaiement !== undefined) cleaned.moyenPaiement = prestation.moyenPaiement;
+    
+    // Champs optionnels
+    if (prestation.bonCadeauId !== undefined) cleaned.bonCadeauId = prestation.bonCadeauId;
+    if (prestation.montantBonCadeauUtilise !== undefined) cleaned.montantBonCadeauUtilise = prestation.montantBonCadeauUtilise;
+    if (prestation.deuxiemeMoyenPaiement !== undefined) cleaned.deuxiemeMoyenPaiement = prestation.deuxiemeMoyenPaiement;
+    if (prestation.montantDeuxiemePaiement !== undefined) cleaned.montantDeuxiemePaiement = prestation.montantDeuxiemePaiement;
+    
+    return cleaned;
+  };
+
   // Gérer la suppression d'une prestation
   const handleDeletePrestation = async (prestationId: string) => {
     if (!client || !window.confirm('Êtes-vous sûr de vouloir supprimer cette prestation ?')) {
@@ -215,10 +274,25 @@ function ClientDetailContent({ id }: { id: string }) {
     }
 
     try {
-      const updatedPrestations = client.prestations.filter((p: Prestation) => p.id !== prestationId);
-      await updateDoc(doc(db, 'fichesClientes', client.id), {
-        prestations: updatedPrestations
-      });
+      // Filtrer la prestation à supprimer et nettoyer les données
+      const updatedPrestations = client.prestations
+        .filter((p: Prestation) => p.id !== prestationId)
+        .map(cleanPrestation);
+      
+      console.log('Prestations après suppression et nettoyage:', updatedPrestations);
+      
+      // Vérifier s'il reste des prestations
+      if (updatedPrestations.length === 0) {
+        // Si plus de prestations, définir le champ prestations comme un tableau vide
+        await updateDoc(doc(db, 'fichesClientes', client.id), {
+          prestations: []
+        });
+      } else {
+        // Sinon, mettre à jour avec les prestations nettoyées
+        await updateDoc(doc(db, 'fichesClientes', client.id), {
+          prestations: updatedPrestations
+        });
+      }
       
       // Mettre à jour l'état local
       setClient(prev => prev ? { ...prev, prestations: updatedPrestations } : null);

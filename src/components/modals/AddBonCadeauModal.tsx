@@ -247,7 +247,7 @@ export default function AddBonCadeauModal({ isOpen, onClose, onSuccess }: AddBon
                           name="code"
                           value={formData.code}
                           onChange={handleChange}
-                          className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-rose-500 focus:ring-rose-500 sm:text-sm"
+                          className="text-gray-800 p-1 mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-rose-500 focus:ring-rose-500 sm:text-sm"
                           required
                         />
                       </div>
@@ -262,7 +262,7 @@ export default function AddBonCadeauModal({ isOpen, onClose, onSuccess }: AddBon
                           id="dateAchat"
                           value={formData.dateAchat}
                           onChange={handleDateAchatChange}
-                          className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-rose-500 focus:ring-rose-500 sm:text-sm"
+                          className="text-gray-800 p-1 mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-rose-500 focus:ring-rose-500 sm:text-sm"
                           required
                         />
                       </div>
@@ -277,7 +277,7 @@ export default function AddBonCadeauModal({ isOpen, onClose, onSuccess }: AddBon
                         name="montant"
                         value={formData.montant}
                         onChange={handleChange}
-                        className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                        className="text-gray-800 p-1 mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
                         placeholder={typeBon === 'valeur' ? '50.00' : '70.00'}
                         inputMode="decimal"
                         required
@@ -295,7 +295,7 @@ export default function AddBonCadeauModal({ isOpen, onClose, onSuccess }: AddBon
                           name="prestation"
                           value={formData.prestation}
                           onChange={handleChange}
-                          className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                          className="text-gray-800 p-1 mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
                           placeholder="Massage Relaxant 1h"
                           required
                         />
@@ -311,12 +311,14 @@ export default function AddBonCadeauModal({ isOpen, onClose, onSuccess }: AddBon
                         name="moyenPaiement"
                         value={formData.moyenPaiement}
                         onChange={handleChange}
-                        className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-rose-500 focus:ring-rose-500 sm:text-sm"
+                        className="text-gray-800 p-1 mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-rose-500 focus:ring-rose-500 sm:text-sm"
                         required
                       >
                         <option value="espèce">Espèces</option>
                         <option value="chèque">Chèque</option>
                         <option value="wero">Wero</option>
+                        <option value="virement">Virement</option>
+                        <option value="carteBancaire">Carte bancaire</option>
                       </select>
                     </div>
 
@@ -340,7 +342,7 @@ export default function AddBonCadeauModal({ isOpen, onClose, onSuccess }: AddBon
                           id="notes"
                           value={formData.notes}
                           onChange={handleChange}
-                          className="block w-full rounded-md border-gray-300 shadow-sm focus:border-rose-500 focus:ring-rose-500 sm:text-sm"
+                          className="text-gray-800 p-1 mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-rose-500 focus:ring-rose-500 sm:text-sm"
                           placeholder="Informations complémentaires..."
                         />
                       </div>

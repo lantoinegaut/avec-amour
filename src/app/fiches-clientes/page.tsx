@@ -376,7 +376,7 @@ export default function FichesClientes() {
         <div className="w-full px-4 sm:px-6">
           <div className="flex flex-col items-center space-y-4">
             <p className="text-center text-sm text-rose-800/60">
-              &copy; {new Date().getFullYear()} MyEsthetics. Tous droits réservés.
+              &copy; {new Date().getFullYear()} CosmaConnect. Tous droits réservés.
             </p>
             <button
               onClick={handleLogout}

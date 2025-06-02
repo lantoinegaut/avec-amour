@@ -113,6 +113,17 @@ export default function BonsCadeaux() {
     return isBonExpired(bon) || bon.utilise;
   };
 
+  const handleDeleteBonCadeau = async (id: string) => {
+    try {
+      await api.deleteBonCadeau(id);
+      // Recharger la liste après la suppression
+      await loadBonsCadeaux();
+    } catch (error) {
+      console.error('Erreur lors de la suppression du bon cadeau:', error);
+      throw error; // L'erreur sera gérée par le composant enfant
+    }
+  };
+
   return (
     <div className="min-h-screen w-full bg-gradient-to-br from-rose-50 to-rose-100 flex flex-col">
       {/* En-tête */}
@@ -222,6 +233,7 @@ export default function BonsCadeaux() {
                 <BonCadeauCard 
                   key={bon.id} 
                   bon={bon} 
+                  onDelete={handleDeleteBonCadeau}
                   isExpired={isBonExpired} 
                 />
               ))}
@@ -229,6 +241,26 @@ export default function BonsCadeaux() {
           )}
         </div>
       </main>
+
+      
+      <footer className="w-full border-t border-rose-200 bg-white/50 backdrop-blur-sm py-4 mt-auto">
+            <div className="w-full px-4 sm:px-6">
+              <div className="flex flex-col items-center space-y-4">
+                <p className="text-center text-sm text-rose-800/60">
+                  © {new Date().getFullYear()} CosmaConnect. Tous droits réservés.
+                </p>
+                <button
+                  onClick={() => {
+                    // TODO: Implement logout
+                    console.log('Déconnexion');
+                  }}
+                  className="text-sm text-rose-600 hover:text-rose-800 transition-colors focus:outline-none"
+                >
+                  Déconnexion
+                </button>
+              </div>
+            </div>
+          </footer>
 
       {/* Modale d'ajout de bon cadeau */}
       <AddBonCadeauModal 

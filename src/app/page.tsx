@@ -173,7 +173,7 @@ export default function Home() {
                   Bonjour, <span className="text-rose-700">{user.displayName?.split(' ')[0] || 'Bienvenue'}</span>
                 </>
               ) : (
-                'Bienvenue sur MyEsthetics'
+                'Bienvenue sur CosmaConnect'
               )}
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-lg text-rose-800/90">
@@ -299,7 +299,7 @@ export default function Home() {
         <div className="w-full px-4 sm:px-6">
           <div className="flex flex-col items-center space-y-4">
             <p className="text-center text-sm text-rose-800/60">
-              &copy; {new Date().getFullYear()} MyEsthetics. Tous droits réservés.
+              &copy; {new Date().getFullYear()} CosmaConnect. Tous droits réservés.
             </p>
             {user && (
               <button

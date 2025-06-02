@@ -745,12 +745,29 @@ export default function PrestationManager({
   const handleDeletePrestation = async (id: string) => {
     if (!window.confirm('Êtes-vous sûr de vouloir supprimer cette prestation ?')) return;
     
-    const updatedPrestations = prestations.filter(p => p.id !== id);
+    const prestationASupprimer = prestations.find(p => p.id === id);
+    if (!prestationASupprimer) return;
+    
+    // Créer une copie nettoyée de la prestation pour la suppression
+    const updatedPrestations = prestations
+      .filter(p => p.id !== id)
+      .map(p => ({
+        id: p.id,
+        date: p.date,
+        nom: p.nom,
+        prix: p.prix,
+        moyenPaiement: p.moyenPaiement,
+        ...(p.bonCadeauId && { bonCadeauId: p.bonCadeauId }),
+        ...(p.montantBonCadeauUtilise && { montantBonCadeauUtilise: p.montantBonCadeauUtilise }),
+        ...(p.deuxiemeMoyenPaiement && { deuxiemeMoyenPaiement: p.deuxiemeMoyenPaiement }),
+        ...(p.montantDeuxiemePaiement && { montantDeuxiemePaiement: p.montantDeuxiemePaiement })
+      }));
     
     try {
       await onUpdatePrestations(updatedPrestations);
     } catch (error) {
       console.error('Erreur lors de la suppression de la prestation:', error);
+      alert('Une erreur est survenue lors de la suppression de la prestation');
     }
   };
 
@@ -854,7 +871,7 @@ export default function PrestationManager({
         className="space-y-4"
       >
         <div>
-          <label htmlFor="date" className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="date" className="block text-sm font-medium text-gray-800 mb-1">
             Date
           </label>
           <input
@@ -863,13 +880,13 @@ export default function PrestationManager({
             name="date"
             value={newPrestation.date}
             onChange={handleChange}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500"
+            className="text-gray-800 w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500"
             required
           />
         </div>
 
         <div>
-          <label htmlFor="nom" className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="nom" className="block text-sm font-medium text-gray-800 mb-1">
             Nom de la prestation
           </label>
           <input
@@ -878,13 +895,13 @@ export default function PrestationManager({
             name="nom"
             value={newPrestation.nom}
             onChange={handleChange}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500"
+            className="text-gray-800 w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500"
             required
           />
         </div>
 
         <div>
-          <label htmlFor="prix" className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="prix" className="block text-sm font-medium text-gray-800 mb-1">
             Prix (€)
           </label>
           <div className="relative rounded-md shadow-sm">
@@ -899,7 +916,7 @@ export default function PrestationManager({
               step="0.01"
               value={newPrestation.prix}
               onChange={handleChange}
-              className={`block w-full pl-7 pr-12 py-2 border ${
+              className={`text-gray-800 block w-full pl-7 pr-12 py-2 border ${
                 newPrestation.moyenPaiement === 'boncadeau' && 
                 newPrestation.bonCadeauId && 
                 bonsCadeaux.find(b => b.id === newPrestation.bonCadeauId)?.type === 'prestation' 
@@ -912,7 +929,7 @@ export default function PrestationManager({
                        bonsCadeaux.find(b => b.id === newPrestation.bonCadeauId)?.type === 'prestation')}
             />
             <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
-              <span className="text-gray-500 sm:text-sm">
+              <span className="text-gray-700 sm:text-sm font-medium">
                 {newPrestation.moyenPaiement === 'boncadeau' && newPrestation.bonCadeauId && newPrestation.montantBonCadeauUtilise 
                   ? `Bon: ${Number(newPrestation.montantBonCadeauUtilise).toFixed(2)}€` 
                   : ''}
@@ -920,7 +937,7 @@ export default function PrestationManager({
             </div>
           </div>
           {newPrestation.moyenPaiement === 'boncadeau' && newPrestation.bonCadeauId && (
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1 text-sm text-gray-700">
               {bonsCadeaux.find(b => b.id === newPrestation.bonCadeauId)?.type === 'prestation' 
                 ? 'Le prix est déterminé par le bon cadeau de prestation.' 
                 : `Montant disponible sur le bon: ${(
@@ -932,7 +949,7 @@ export default function PrestationManager({
         </div>
 
         <div>
-          <label htmlFor="moyenPaiement" className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="moyenPaiement" className="block text-sm font-medium text-gray-800 mb-1">
             Moyen de paiement
           </label>
           <select
@@ -940,22 +957,23 @@ export default function PrestationManager({
             name="moyenPaiement"
             value={newPrestation.moyenPaiement}
             onChange={handleChange}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500"
+            className="text-gray-800 w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500"
           >
             <option value="espèce">Espèces</option>
-            <option value="wero">Wero</option>
-            <option value="chèque">Chèque</option>
-            <option value="boncadeau">Bon cadeau</option>
+                  <option value="chèque">Chèque</option>
+                  <option value="wero">Wero</option>
+                  <option value="virement">Virement</option>
+                  <option value="carteBancaire">Carte bancaire</option>
           </select>
         </div>
 
         {newPrestation.moyenPaiement === 'boncadeau' && (
           <div>
-            <label htmlFor="bonCadeauId" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="bonCadeauId" className="block text-sm font-medium text-gray-800 mb-1">
               Sélectionner un bon cadeau
             </label>
             {loadingBonsCadeaux ? (
-              <div className="text-sm text-gray-500">Chargement des bons cadeaux...</div>
+              <div className="text-sm text-gray-700">Chargement des bons cadeaux...</div>
             ) : bonsCadeaux.length > 0 ? (
               <select
                 id="bonCadeauId"
@@ -990,7 +1008,7 @@ export default function PrestationManager({
                 })}
               </select>
             ) : (
-              <div className="text-sm text-red-600">
+              <div className="text-sm text-red-700 font-medium">
                 Aucun bon cadeau actif disponible. Créez d'abord un bon cadeau.
               </div>
             )}
@@ -1000,14 +1018,14 @@ export default function PrestationManager({
         {/* Deuxième moyen de paiement - Afficher uniquement si nécessaire */}
         {newPrestation.moyenPaiement === 'boncadeau' && newPrestation.bonCadeauId && newPrestation.montantDeuxiemePaiement && newPrestation.montantDeuxiemePaiement > 0 && (
           <div className="mt-4 p-4 bg-gray-50 rounded-lg border border-gray-200">
-            <h3 className="text-lg font-medium text-gray-900 mb-3">Deuxième moyen de paiement</h3>
-            <p className="text-sm text-gray-600 mb-3">
+            <h3 className="text-lg font-semibold text-gray-900 mb-3">Deuxième moyen de paiement</h3>
+            <p className="text-sm text-gray-800 mb-3">
               Le bon cadeau ne couvre pas la totalité du montant. Veuillez sélectionner un deuxième moyen de paiement pour le solde de {newPrestation.montantDeuxiemePaiement} €.
             </p>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="deuxiemeMoyenPaiement" className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="deuxiemeMoyenPaiement" className="block text-sm font-medium text-gray-800 mb-1">
                   Moyen de paiement
                 </label>
                 <select
@@ -1019,14 +1037,15 @@ export default function PrestationManager({
                   required
                 >
                   <option value="espèce">Espèces</option>
-                  <option value="carte">Carte bancaire</option>
                   <option value="chèque">Chèque</option>
+                  <option value="wero">Wero</option>
                   <option value="virement">Virement</option>
+                  <option value="carteBancaire">Carte bancaire</option>
                 </select>
               </div>
               
               <div>
-                <label htmlFor="montantDeuxiemePaiement" className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="montantDeuxiemePaiement" className="block text-sm font-medium text-gray-800 mb-1">
                   Montant (€)
                 </label>
                 <div className="relative rounded-md shadow-sm">
@@ -1042,10 +1061,10 @@ export default function PrestationManager({
                     className="block w-full pl-7 pr-12 py-2 bg-gray-100 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500"
                   />
                 </div>
-                <div className="mt-1 text-xs text-gray-500">
-                  <p>Ce montant est calculé automatiquement</p>
+                <div className="mt-1 text-xs text-gray-700">
+                  <p className="font-medium">Ce montant est calculé automatiquement</p>
                   {newPrestation.montantDeuxiemePaiement > 0 && (
-                    <p className="font-medium text-rose-600">
+                    <p className="font-bold text-rose-700 mt-1">
                       À payer: {Number(newPrestation.montantDeuxiemePaiement).toFixed(2)}€
                     </p>
                   )}
@@ -1054,8 +1073,8 @@ export default function PrestationManager({
             </div>
             
             <div className="mt-3 p-3 bg-amber-50 border border-amber-200 rounded-md">
-              <p className="text-sm text-amber-800">
-                <span className="font-medium">Récapitulatif du paiement</span>
+              <p className="text-sm text-amber-900">
+                <span className="font-semibold">Récapitulatif du paiement</span>
                 <div className="mt-1 grid grid-cols-2 gap-2">
                   <span>Total prestation :</span>
                   <span className="text-right">{Number(newPrestation.prix).toFixed(2)} €</span>
