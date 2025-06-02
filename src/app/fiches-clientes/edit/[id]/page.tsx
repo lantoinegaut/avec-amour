@@ -9,6 +9,12 @@ import { toast } from 'react-hot-toast';
 import Link from 'next/link';
 import { FicheClient, FicheClientFormData } from '@/types';
 
+// Import generateStaticParams from the separate file
+import { generateStaticParams as getStaticParams } from './generateStaticParams';
+
+// Re-export generateStaticParams
+export { generateStaticParams } from './generateStaticParams';
+
 export default function EditFicheClient({ params }: { params: { id: string } }) {
   const router = useRouter();
   const { user } = useAuth();

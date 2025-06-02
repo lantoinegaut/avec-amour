@@ -10,6 +10,12 @@ import PrestationManager from '@/components/PrestationManager';
 import Link from 'next/link';
 import { getApp } from 'firebase/app';
 
+// Import generateStaticParams from the separate file
+import { generateStaticParams as getStaticParams } from './generateStaticParams';
+
+// Re-export generateStaticParams
+export { generateStaticParams } from './generateStaticParams';
+
 // Type pour l'authentification
 interface AuthContextType {
   user: {
