@@ -18,6 +18,25 @@ const formatDate = (date: Date): string => {
   }).format(date);
 };
 
+// Fonction utilitaire pour mettre en majuscule la première lettre de chaque mot
+const capitalizeWords = (str: string): string => {
+  if (!str) return '';
+  // Liste des mots à ne pas mettre en majuscule (sauf en première position)
+  const smallWords = ['de', 'la', 'le', 'et', 'à', 'en', 'du', 'des'];
+  
+  return str
+    .toLowerCase()
+    .split(' ')
+    .map((word, index) => {
+      // Ne pas mettre en majuscule les petits mots, sauf s'ils sont en première position
+      if (index > 0 && smallWords.includes(word)) {
+        return word;
+      }
+      return word.charAt(0).toUpperCase() + word.slice(1);
+    })
+    .join(' ');
+};
+
 export default function GestionFinances() {
   const { user } = useAuth();
   const [periode, setPeriode] = useState<Periode>('mois');
@@ -45,7 +64,28 @@ export default function GestionFinances() {
     parMoyen: Record<string, number>;
   }>({ total: 0, parMoyen: {} });
   
+  // État pour stocker les détails des prestations
+  const [detailsPrestations, setDetailsPrestations] = useState<Array<{
+    client: string;
+    type: string;
+    date: Date;
+    prix: number;
+    moyenPaiement: string;
+    montantBonCadeau?: number;
+    deuxiemeMoyenPaiement?: string;
+    complementPaiement?: number;
+  }>>([]);
+  
   const [error, setError] = useState<string | null>(null);
+  const [expandedPayments, setExpandedPayments] = useState<Record<string, boolean>>({});
+
+  // Toggle payment method details
+  const togglePaymentDetails = (moyen: string) => {
+    setExpandedPayments(prev => ({
+      ...prev,
+      [moyen]: !prev[moyen]
+    }));
+  };
 
   // Fonction pour changer de période
   const changerPeriode = (nouvellePeriode: Periode) => {
@@ -176,7 +216,7 @@ export default function GestionFinances() {
       setBonsPrestation(bonsPrestationData);
       
       // Initialiser un tableau pour stocker les détails des prestations
-      const detailsPrestations: Array<{
+      const newDetailsPrestations: Array<{
         client: string;
         type: string;
         date: Date;
@@ -204,7 +244,14 @@ export default function GestionFinances() {
           // Paiement direct (pas de bon cadeau)
           if (prestation.moyenPaiement !== 'boncadeau') {
               const montant = Number(prestation.prix) || 0;
-              const moyen = prestation.moyenPaiement || 'non spécifié';
+              let moyen = prestation.moyenPaiement || 'non spécifié';
+              
+              // Si le montant est à 0, on le met dans la catégorie 'Déjà payée'
+              if (montant === 0) {
+                moyen = 'déjà payée';
+              } else {
+                moyen = moyen.toLowerCase();
+              }
               
               paiementsDirectsData.total += montant;
               paiementsDirectsData.parMoyen[moyen] = (paiementsDirectsData.parMoyen[moyen] || 0) + montant;
@@ -212,14 +259,20 @@ export default function GestionFinances() {
             
             // Ajouter les détails de la prestation pour le log
             const datePrestation = new Date(prestation.date);
-            const prixPrestation = Number(prestation.prix) || 0;
+            let prixPrestation = Number(prestation.prix) || 0;
+            let moyenPaiementPrestation = prestation.moyenPaiement || 'non spécifié';
             
-            detailsPrestations.push({
+            // Si le prix est 0, on utilise la catégorie 'Déjà payée'
+            if (prixPrestation === 0) {
+              moyenPaiementPrestation = 'déjà payée';
+            }
+            
+            newDetailsPrestations.push({
               client: nomClient,
               type: prestation.nom || 'Non spécifié',
               date: datePrestation,
               prix: prixPrestation,
-              moyenPaiement: prestation.moyenPaiement || 'non spécifié',
+              moyenPaiement: moyenPaiementPrestation,
               montantBonCadeau: prestation.moyenPaiement === 'boncadeau' ? Number(prestation.montantBonCadeauUtilise) || 0 : undefined,
               deuxiemeMoyenPaiement: prestation.deuxiemeMoyenPaiement,
               complementPaiement: prestation.montantDeuxiemePaiement ? Number(prestation.montantDeuxiemePaiement) : undefined
@@ -280,7 +333,8 @@ export default function GestionFinances() {
       });
       
       // Trier les prestations par date (du plus récent au plus ancien)
-      detailsPrestations.sort((a, b) => b.date.getTime() - a.date.getTime());
+      const prestationsTriees = [...newDetailsPrestations].sort((a, b) => b.date.getTime() - a.date.getTime());
+      setDetailsPrestations(prestationsTriees);
       
       // Afficher le rapport détaillé des prestations
       console.log('\n=== RAPPORT DÉTAILLÉ DES PRESTATIONS ===');
@@ -574,27 +628,59 @@ export default function GestionFinances() {
                                     ...Object.entries(complementsPaiement.parMoyen)
                                   ].reduce<Record<string, number>>((acc, [moyen, montant]) => {
                                     const montantNum = Number(montant) || 0;
-                                    const cle = moyen.toLowerCase();
-                                    acc[cle] = (acc[cle] || 0) + montantNum;
+                                    // Si le montant est à 0, on le met dans la catégorie "Déjà payée"
+                                    if (montantNum === 0) {
+                                      acc['déjà payée'] = (acc['déjà payée'] || 0) + montantNum;
+                                    } else {
+                                      const cle = moyen.toLowerCase();
+                                      acc[cle] = (acc[cle] || 0) + montantNum;
+                                    }
                                     return acc;
                                   }, {});
 
                                   // Calculer le total général
                                   const totalGeneral = bonsValeur.total + bonsPrestation.total + 
                                                     paiementsDirects.total + complementsPaiement.total;
+                                  
+                                  // Log pour déboguer
+                                  console.log('Paiements par moyen:', paiementsParMoyen);
+                                  console.log('Détails des prestations:', detailsPrestations);
+                                  console.log('Total général:', totalGeneral);
 
                                   // Créer les éléments JSX pour chaque moyen de paiement
                                   const elements = Object.entries(paiementsParMoyen)
-                                    .filter(([_, montant]) => montant > 0)
-                                    .sort((a, b) => b[1] - a[1])
+                                    .filter(([moyen, montant]) => montant > 0 || moyen === 'déjà payée')
+                                    .sort((a, b) => {
+                                      // Trier 'déjà payée' en dernier
+                                      if (a[0] === 'déjà payée') return 1;
+                                      if (b[0] === 'déjà payée') return -1;
+                                      return b[1] - a[1];
+                                    })
                                     .map(([moyen, montant]) => {
                                       const pourcentage = totalGeneral > 0 ? (montant / totalGeneral) * 100 : 0;
+                                      const cleAffichage = moyen === 'déjà payée' ? 'déjà payée' : moyen;
+                                      const isExpanded = expandedPayments[cleAffichage] || false;
                                       return (
                                         <div key={`total-${moyen}`} className="space-y-1">
                                           <div className="flex justify-between text-sm">
                                             <div className="flex items-center space-x-2">
-                                              <span className="w-24 font-medium text-rose-900 capitalize">
-                                                {moyen}
+                                              <button 
+                                                onClick={() => togglePaymentDetails(cleAffichage)}
+                                                className="text-rose-500 hover:text-rose-700 transition-colors"
+                                                aria-expanded={isExpanded}
+                                                aria-controls={`details-${cleAffichage}`}
+                                              >
+                                                <svg 
+                                                  className={`w-4 h-4 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`} 
+                                                  fill="none" 
+                                                  viewBox="0 0 24 24" 
+                                                  stroke="currentColor"
+                                                >
+                                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                                                </svg>
+                                              </button>
+                                              <span className="w-24 font-medium text-rose-900">
+                                                {capitalizeWords(cleAffichage)}
                                               </span>
                                               <span className="text-xs text-rose-500 font-medium">
                                                 {pourcentage.toFixed(1)}%
@@ -615,6 +701,47 @@ export default function GestionFinances() {
                                               style={{ width: `${Math.min(100, Math.max(5, pourcentage))}%` }}
                                             />
                                           </div>
+                                          {isExpanded && (
+                                            <div 
+                                              id={`details-${cleAffichage}`}
+                                              className="mt-2 pl-6 text-sm text-rose-700 bg-rose-50/50 p-2 rounded-lg border border-rose-100"
+                                            >
+                                              <ul className="space-y-1">
+                                                {detailsPrestations.length > 0 ? (
+                                                  detailsPrestations
+                                                    .filter((presta: { prix: number; moyenPaiement: string; deuxiemeMoyenPaiement?: string }) => {
+                                                      // Si le prix est 0, on l'affiche dans la catégorie "Déjà payée"
+                                                      if (presta.prix === 0) {
+                                                        return moyen === 'déjà payée';
+                                                      }
+                                                      return (
+                                                        presta.moyenPaiement.toLowerCase() === moyen || 
+                                                        (presta.moyenPaiement === 'boncadeau' && 
+                                                         presta.deuxiemeMoyenPaiement?.toLowerCase() === moyen)
+                                                      );
+                                                    })
+                                                    .map((presta, index) => (
+                                                      <li key={index} className="flex justify-between">
+                                                        <span>
+                                                          <span className="font-semibold">{presta.client}</span>
+                                                          <span> - {presta.type}</span>
+                                                        </span>
+                                                        <span>
+                                                          {presta.prix.toLocaleString('fr-FR', { 
+                                                            style: 'currency', 
+                                                            currency: 'EUR',
+                                                            minimumFractionDigits: 2,
+                                                            maximumFractionDigits: 2 
+                                                          })}
+                                                        </span>
+                                                      </li>
+                                                    ))
+                                                ) : (
+                                                  <li className="text-rose-600">Aucune prestation trouvée</li>
+                                                )}
+                                              </ul>
+                                            </div>
+                                          )}
                                         </div>
                                       );
                                     });
