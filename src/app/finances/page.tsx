@@ -98,10 +98,6 @@ export default function GestionFinances() {
     const start = new Date(dateReference);
     const end = new Date(dateReference);
     
-    console.log('\n=== CALCUL DES DATES ===');
-    console.log('Date de référence:', dateReference);
-    console.log('Période sélectionnée:', periode);
-    
     switch (periode) {
       case 'jour':
         start.setHours(0, 0, 0, 0);
@@ -110,30 +106,18 @@ export default function GestionFinances() {
       case 'semaine':
         // Début de la semaine (lundi)
         const day = start.getDay();
-        const diff = start.getDate() - day + (day === 0 ? -6 : 1); // Lundi comme premier jour
-        
-        // Créer une nouvelle date pour éviter les effets de bord
+        const diff = start.getDate() - day + (day === 0 ? -6 : 1); // Ajuste pour lundi
         const monday = new Date(start);
         monday.setDate(diff);
         monday.setHours(0, 0, 0, 0);
         
-        // Fin de la semaine (dimanche de la même semaine)
+        // Fin de la semaine (dimanche)
         const sunday = new Date(monday);
         sunday.setDate(monday.getDate() + 6);
         sunday.setHours(23, 59, 59, 999);
         
-        // S'assurer que la date de fin n'est pas dans le futur
-        const now = new Date();
-        if (sunday > now) {
-          sunday.setTime(now.getTime());
-        }
-        
-        // Mettre à jour les dates de début et de fin
         start.setTime(monday.getTime());
         end.setTime(sunday.getTime());
-        
-        console.log('Lundi de la semaine:', monday.toLocaleDateString());
-        console.log('Dimanche de la semaine:', sunday.toLocaleDateString());
         break;
       case 'mois':
         start.setDate(1);
@@ -238,10 +222,7 @@ export default function GestionFinances() {
           
           // Vérifier si la date est dans l'intervalle
           if (datePrestation >= start && datePrestation <= end) {
-            // Log des données brutes de la prestation
-          console.log('Prestation brute de Firestore:', JSON.parse(JSON.stringify(prestation)));
-          
-          // Paiement direct (pas de bon cadeau)
+            // Paiement direct (pas de bon cadeau)
           if (prestation.moyenPaiement !== 'boncadeau') {
               const montant = Number(prestation.prix) || 0;
               let moyen = prestation.moyenPaiement || 'non spécifié';
@@ -296,16 +277,7 @@ export default function GestionFinances() {
                 montantComplement = prixTotal - montantBonCadeau;
               }
               
-              console.log('Analyse complément paiement:', {
-                id: prestation.id,
-                nom: prestation.nom,
-                prixTotal,
-                montantBonCadeau,
-                montantDeuxiemePaiement,
-                deuxiemeMoyen,
-                montantCalcule: montantBonCadeau + montantComplement,
-                montantComplement
-              });
+
               
               // Vérifier s'il y a un complément à enregistrer
               if (montantComplement > 0) {
@@ -322,7 +294,7 @@ export default function GestionFinances() {
                 
                 // Vérifier que le moyen de paiement est valide
                 if (moyen && moyen !== 'boncadeau') {
-                  console.log(`Ajout de ${montantComplement}€ aux compléments de paiement (${moyen})`);
+
                   complementsPaiementData.total += montantComplement;
                   complementsPaiementData.parMoyen[moyen] = (complementsPaiementData.parMoyen[moyen] || 0) + montantComplement;
                 }
@@ -706,40 +678,85 @@ export default function GestionFinances() {
                                               id={`details-${cleAffichage}`}
                                               className="mt-2 pl-6 text-sm text-rose-700 bg-rose-50/50 p-2 rounded-lg border border-rose-100"
                                             >
-                                              <ul className="space-y-1">
-                                                {detailsPrestations.length > 0 ? (
-                                                  detailsPrestations
-                                                    .filter((presta: { prix: number; moyenPaiement: string; deuxiemeMoyenPaiement?: string }) => {
-                                                      // Si le prix est 0, on l'affiche dans la catégorie "Déjà payée"
-                                                      if (presta.prix === 0) {
-                                                        return moyen === 'déjà payée';
-                                                      }
-                                                      return (
-                                                        presta.moyenPaiement.toLowerCase() === moyen || 
-                                                        (presta.moyenPaiement === 'boncadeau' && 
-                                                         presta.deuxiemeMoyenPaiement?.toLowerCase() === moyen)
-                                                      );
-                                                    })
-                                                    .map((presta, index) => (
-                                                      <li key={index} className="flex justify-between">
-                                                        <span>
-                                                          <span className="font-semibold">{presta.client}</span>
-                                                          <span> - {presta.type}</span>
+                                              <div className="space-y-4">
+                                                {(() => {
+                                                  // Filtrer d'abord les prestations par moyen de paiement
+                                                  const prestationsFiltrees = detailsPrestations.filter((presta: { 
+                                                    prix: number; 
+                                                    moyenPaiement: string; 
+                                                    deuxiemeMoyenPaiement?: string;
+                                                    date: Date | string;
+                                                  }) => {
+                                                    if (presta.prix === 0) {
+                                                      return moyen === 'déjà payée';
+                                                    }
+                                                    return (
+                                                      presta.moyenPaiement.toLowerCase() === moyen || 
+                                                      (presta.moyenPaiement === 'boncadeau' && 
+                                                      presta.deuxiemeMoyenPaiement?.toLowerCase() === moyen)
+                                                    );
+                                                  });
+
+                                                  if (prestationsFiltrees.length === 0) {
+                                                    return <div className="text-rose-600 py-2">Aucune prestation trouvée</div>;
+                                                  }
+
+                                                  // Trier d'abord les prestations par date (croissant)
+                                                  const prestationsTriees = [...prestationsFiltrees].sort((a, b) => {
+                                                    return new Date(a.date).getTime() - new Date(b.date).getTime();
+                                                  });
+
+                                                  // Ensuite grouper par date formatée
+                                                  const prestationsParDate = prestationsTriees.reduce<Record<string, typeof prestationsFiltrees>>((acc, presta) => {
+                                                    const date = new Date(presta.date);
+                                                    const dateStr = date.toLocaleDateString('fr-FR', {
+                                                      weekday: 'long',
+                                                      day: 'numeric',
+                                                      month: 'long',
+                                                      year: 'numeric'
+                                                    });
+                                                    
+                                                    if (!acc[dateStr]) {
+                                                      acc[dateStr] = [];
+                                                    }
+                                                    acc[dateStr].push(presta);
+                                                    return acc;
+                                                  }, {});
+
+                                                  // Convertir en tableau d'entrées (déjà trié par date croissante)
+                                                  const datesTriees = Object.entries(prestationsParDate);
+
+                                                  return datesTriees.map(([date, prestations], dateIndex) => (
+                                                    <div key={date} className="space-y-2">
+                                                      <div className="flex items-center">
+                                                        <div className="h-px bg-rose-200 flex-1 mr-2"></div>
+                                                        <span className="text-xs font-medium text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full">
+                                                          {date}
                                                         </span>
-                                                        <span>
-                                                          {presta.prix.toLocaleString('fr-FR', { 
-                                                            style: 'currency', 
-                                                            currency: 'EUR',
-                                                            minimumFractionDigits: 2,
-                                                            maximumFractionDigits: 2 
-                                                          })}
-                                                        </span>
-                                                      </li>
-                                                    ))
-                                                ) : (
-                                                  <li className="text-rose-600">Aucune prestation trouvée</li>
-                                                )}
-                                              </ul>
+                                                        <div className="h-px bg-rose-200 flex-1 ml-2"></div>
+                                                      </div>
+                                                      <ul className="space-y-2 pl-2">
+                                                        {prestations.map((presta, prestaIndex) => (
+                                                          <li key={`${dateIndex}-${prestaIndex}`} className="flex justify-between items-start pb-2 border-b border-rose-50 last:border-0 last:pb-0">
+                                                            <div className="flex-1 min-w-0">
+                                                              <p className="text-xs font-semibold text-rose-900 truncate">{presta.client}</p>
+                                                              <p className="text-xs text-rose-600">{presta.type}</p>
+                                                            </div>
+                                                            <span className="ml-4 font-medium text-rose-900 whitespace-nowrap">
+                                                              {presta.prix.toLocaleString('fr-FR', { 
+                                                                style: 'currency', 
+                                                                currency: 'EUR',
+                                                                minimumFractionDigits: 2,
+                                                                maximumFractionDigits: 2 
+                                                              })}
+                                                            </span>
+                                                          </li>
+                                                        ))}
+                                                      </ul>
+                                                    </div>
+                                                  ));
+                                                })()}
+                                              </div>
                                             </div>
                                           )}
                                         </div>
