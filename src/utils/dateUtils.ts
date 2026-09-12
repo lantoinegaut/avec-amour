@@ -54,7 +54,7 @@ export const formatBirthdayDate = (dateString: string): string => {
   const options: Intl.DateTimeFormatOptions = { 
     day: 'numeric', 
     month: 'long',
-    timeZone: 'UTC' // Pour éviter les décalages de fuseau horaire
+    //timeZone: 'UTC' // Pour éviter les décalages de fuseau horaire
   };
   
   return date.toLocaleDateString('fr-FR', options);
